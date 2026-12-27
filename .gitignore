@@ -1,0 +1,6 @@
+# Rebuild-only essentials: allowlist. Everything else stays local.
+# Blocks accidental commits of .env, backups, tokens and scratch files.
+*
+!.gitignore
+!docker-compose.yaml
+!restart.sh

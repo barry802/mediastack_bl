@@ -549,6 +549,12 @@ services:
     platform: ${PLATFORM}
     container_name: gluetun
     restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "/gluetun-entrypoint healthcheck"]
+      start_period: 30s
+      interval: 10s
+      retries: 5
+      timeout: 5s
     cap_add:
       - NET_ADMIN
     devices:
@@ -573,6 +579,7 @@ services:
       - PGID=${PGID:?err}
       - UMASK=${UMASK:?err}
       - TZ=${TIMEZONE:?err}
+      - VERSION_INFORMATION=false
       - VPN_SERVICE_PROVIDER=${VPN_SERVICE_PROVIDER:?err}
       - OPENVPN_USER=${VPN_USERNAME:?err}
       - OPENVPN_PASSWORD=${VPN_PASSWORD:?err}
@@ -593,6 +600,10 @@ services:
       - WIREGUARD_ADDRESSES=${WIREGUARD_ADDRESSES}
       - HTTPPROXY=on
       - SHADOWSOCKS=on
+      - VPN_PORT_FORWARDING=on
+      - PORT_FORWARD_ONLY=on
+      - 'VPN_PORT_FORWARDING_UP_COMMAND=/bin/sh -c "/gluetun/port-up.sh {{PORT}}"'
+      - 'VPN_PORT_FORWARDING_DOWN_COMMAND=/bin/sh -c "/gluetun/port-down.sh"'
     networks:
       - mediastack
 
@@ -977,10 +988,13 @@ services:
     #      - /dev/dri/card0:/dev/dri/card0
     group_add:
       - "44" # Corresponds to the 'video' group on the host
-      - "107" # Corresponds to the 'render' group on the host
+      - "992" # Corresponds to the 'render' group on the host
+    ports:
+    - 8096:8096
     volumes:
       - ${FOLDER_FOR_MEDIA:?err}/media:/data/media
       - ${FOLDER_FOR_DATA:?err}/jellyfin:/config
+      - /dev/shm:/transcode  # Maps your host's RAM to a folder called /transcode
     environment:
       - PUID=${PUID:?err}
       - PGID=${PGID:?err}
@@ -1004,17 +1018,18 @@ services:
   ###########################################################################
   ###########################################################################
   ##
-  ##  Docker Compose File: Jellyseerr (fallenbagel)
+  ##  Docker Compose File: Seerr
   ##  Function: Media Request Manager
   ##
-  ##  Documentation: https://hub.docker.com/r/fallenbagel/jellyseerr
-  ##  UPDATE: https://www.reddit.com/r/selfhosted/comments/1o3f1tc/awesome_news_jellyseeroverseer/
+  ##  Documentation: https://docs.seerr.dev/
+  ##
   ###########################################################################
   ###########################################################################
-  jellyseerr:
-    image: fallenbagel/jellyseerr:preview-seerr
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
     platform: ${PLATFORM}
-    container_name: jellyseerr
+    container_name: seerr
+    init: true
     restart: unless-stopped
     networks:
       - mediastack
@@ -1031,13 +1046,13 @@ services:
     labels:
       - traefik.enable=true
       # ROUTERS
-      - traefik.http.routers.jellyseerr.service=jellyseerr
-      - traefik.http.routers.jellyseerr.rule=Host(`jellyseerr.${CLOUDFLARE_DNS_ZONE:?err}`)
-      - traefik.http.routers.jellyseerr.entrypoints=secureweb
-      - traefik.http.routers.jellyseerr.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
+      - traefik.http.routers.seerr.service=seerr
+      - traefik.http.routers.seerr.rule=Host(`seerr.${CLOUDFLARE_DNS_ZONE:?err}`)
+      - traefik.http.routers.seerr.entrypoints=secureweb
+      - traefik.http.routers.seerr.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
       # SERVICES
-      - traefik.http.services.jellyseerr.loadbalancer.server.scheme=http
-      - traefik.http.services.jellyseerr.loadbalancer.server.port=5055
+      - traefik.http.services.seerr.loadbalancer.server.scheme=http
+      - traefik.http.services.seerr.loadbalancer.server.port=5055
     # MIDDLEWARES
 
   ###########################################################################
