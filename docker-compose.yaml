@@ -1704,27 +1704,27 @@ services:
   ##  Documentation: https://github.com/alam00000/bentopdf
   #############################################################################
   #############################################################################
-  bentopdf:
-    image: ghcr.io/alam00000/bentopdf:latest
-    container_name: bentopdf
-    restart: unless-stopped
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
-    # BentoPDF is client-side, but it needs a place to store internal settings
-    volumes:
-      - ${FOLDER_FOR_DATA}/bentopdf:/app/data
-      - /data/media/media/books:/app/pdfs
-    networks:
-      - mediastack
-  ###########################################################################
-  ###########################################################################
-  ##  Docker Compose File: BentoPDF (alam00000)
-  ##  Function: PDF Library and Reader
-  ##  Documentation: https://github.com/alam00000/bentopdf
-  #############################################################################
-  #############################################################################
+#  bentopdf:
+#    image: ghcr.io/alam00000/bentopdf:latest
+#    container_name: bentopdf
+#    restart: unless-stopped
+#    environment:
+#      - PUID=${PUID}
+#      - PGID=${PGID}
+#      - TZ=${TZ}
+#    # BentoPDF is client-side, but it needs a place to store internal settings
+#    volumes:
+#      - ${FOLDER_FOR_DATA}/bentopdf:/app/data
+#      - /data/media/media/books:/app/pdfs
+#    networks:
+#      - mediastack
+#  ###########################################################################
+#  ###########################################################################
+#  ##  Docker Compose File: BentoPDF (alam00000)
+#  ##  Function: PDF Library and Reader
+#  ##  Documentation: https://github.com/alam00000/bentopdf
+#  #############################################################################
+#  #############################################################################
   filebrowser:
     image: filebrowser/filebrowser
     container_name: filebrowser
