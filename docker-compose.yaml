@@ -350,210 +350,210 @@ services:
   ##
   ###########################################################################
   ###########################################################################
-  prometheus:
-    image: prom/prometheus
-    container_name: prometheus
-    restart: unless-stopped
-    # user: ${PUID:?err}:${PGID:?err}
-    networks:
-      - mediastack
-    depends_on:
-      - crowdsec
-    ports:
-      - 127.0.0.1:${WEBUI_PORT_PROMETHEUS:?err}:9090
-    volumes:
-      - ${FOLDER_FOR_DATA:?err}/prometheus:/prometheus
-    command:
-      - '--config.file=/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-    environment:
-      - TZ=${TIMEZONE:?err}
-    labels:
-      - traefik.enable=true
-      # ROUTERS
-      - traefik.http.routers.prometheus.service=prometheus
-      - traefik.http.routers.prometheus.rule=Host(`prometheus.${CLOUDFLARE_DNS_ZONE:?err}`)
-      - traefik.http.routers.prometheus.entrypoints=secureweb
-      - traefik.http.routers.prometheus.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
-      # SERVICES
-      - traefik.http.services.prometheus.loadbalancer.server.scheme=http
-      - traefik.http.services.prometheus.loadbalancer.server.port=9090
-    # MIDDLEWARES
+#  prometheus:
+#    image: prom/prometheus
+#    container_name: prometheus
+#    restart: unless-stopped
+#    # user: ${PUID:?err}:${PGID:?err}
+#    networks:
+#      - mediastack
+#    depends_on:
+#      - crowdsec
+#    ports:
+#      - 127.0.0.1:${WEBUI_PORT_PROMETHEUS:?err}:9090
+#    volumes:
+#      - ${FOLDER_FOR_DATA:?err}/prometheus:/prometheus
+#    command:
+#      - '--config.file=/prometheus/prometheus.yml'
+#      - '--storage.tsdb.path=/prometheus'
+#    environment:
+#      - TZ=${TIMEZONE:?err}
+#    labels:
+#      - traefik.enable=true
+#      # ROUTERS
+#      - traefik.http.routers.prometheus.service=prometheus
+#      - traefik.http.routers.prometheus.rule=Host(`prometheus.${CLOUDFLARE_DNS_ZONE:?err}`)
+#      - traefik.http.routers.prometheus.entrypoints=secureweb
+#      - traefik.http.routers.prometheus.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
+#      # SERVICES
+#      - traefik.http.services.prometheus.loadbalancer.server.scheme=http
+#      - traefik.http.services.prometheus.loadbalancer.server.port=9090
+#    # MIDDLEWARES
 
-  ###########################################################################
-  ###########################################################################
-  ##
-  ##  Docker Compose File: Grafana
-  ##  Function: Visual Monitoring Dashboard
-  ##
-  ##  Documentation: http://docs.grafana.org/installation/docker/
-  ##
-  ###########################################################################
-  ###########################################################################
-  grafana:
-    image: grafana/grafana-enterprise
-    container_name: grafana
-    restart: unless-stopped
-    user: ${PUID:?err}:${PGID:?err}
-    depends_on:
-      - crowdsec
-    networks:
-      - mediastack
-    ports:
-      - ${WEBUI_PORT_GRAFANA:?err}:3000
-    volumes:
-      - /var/log:/var/dockerhost:ro
-      - ${FOLDER_FOR_DATA:?err}/grafana:/var/lib/grafana
-    environment:
-      - TZ=${TIMEZONE:?err}
-    labels:
-      - traefik.enable=true
-      # ROUTERS
-      - traefik.http.routers.grafana.service=grafana
-      - traefik.http.routers.grafana.rule=Host(`grafana.${CLOUDFLARE_DNS_ZONE:?err}`)
-      - traefik.http.routers.grafana.entrypoints=secureweb
-      - traefik.http.routers.grafana.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
-      # SERVICES
-      - traefik.http.services.grafana.loadbalancer.server.scheme=http
-      - traefik.http.services.grafana.loadbalancer.server.port=3000
-  #    # MIDDLEWARES
+#  ###########################################################################
+#  ###########################################################################
+#  ##
+#  ##  Docker Compose File: Grafana
+#  ##  Function: Visual Monitoring Dashboard
+#  ##
+#  ##  Documentation: http://docs.grafana.org/installation/docker/
+#  ##
+#  ###########################################################################
+#  ###########################################################################
+#  grafana:
+#    image: grafana/grafana-enterprise
+#    container_name: grafana
+#    restart: unless-stopped
+#    user: ${PUID:?err}:${PGID:?err}
+#    depends_on:
+#      - crowdsec
+#    networks:
+#      - mediastack
+#    ports:
+#      - ${WEBUI_PORT_GRAFANA:?err}:3000
+#    volumes:
+#      - /var/log:/var/dockerhost:ro
+#      - ${FOLDER_FOR_DATA:?err}/grafana:/var/lib/grafana
+#    environment:
+#      - TZ=${TIMEZONE:?err}
+#    labels:
+#      - traefik.enable=true
+#      # ROUTERS
+#      - traefik.http.routers.grafana.service=grafana
+#      - traefik.http.routers.grafana.rule=Host(`grafana.${CLOUDFLARE_DNS_ZONE:?err}`)
+#      - traefik.http.routers.grafana.entrypoints=secureweb
+#      - traefik.http.routers.grafana.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
+#      # SERVICES
+#      - traefik.http.services.grafana.loadbalancer.server.scheme=http
+#      - traefik.http.services.grafana.loadbalancer.server.port=3000
+#  #    # MIDDLEWARES
 
-  ###########################################################################
-  ###########################################################################
-  ## Docker Compose File: Node Exporter
-  ## Function: Export hardware and OS metrics exposed by *NIX kernels
-  ## Documentation:
-  ###########################################################################
-  ###########################################################################
+#  ###########################################################################
+#  ###########################################################################
+#  ## Docker Compose File: Node Exporter
+#  ## Function: Export hardware and OS metrics exposed by *NIX kernels
+#  ## Documentation:
+#  ###########################################################################
+#  ###########################################################################
 
-  node-exporter:
-    image: prom/node-exporter:latest
-    container_name: node-exporter
-    restart: unless-stopped
-    networks:
-      - mediastack
-    volumes:
-      - /proc:/host/proc:ro
-      - /sys:/host/sys:ro
-      - /:/rootfs:ro
-    command:
-      - "--path.procfs=/host/proc"
-      - "--path.rootfs=/rootfs"
+#  node-exporter:
+#    image: prom/node-exporter:latest
+#    container_name: node-exporter
+#    restart: unless-stopped
+#    networks:
+#      - mediastack
+#    volumes:
+#      - /proc:/host/proc:ro
+#      - /sys:/host/sys:ro
+#      - /:/rootfs:ro
+#    command:
+#      - "--path.procfs=/host/proc"
+#      - "--path.rootfs=/rootfs"
 
-  ###########################################################################
-  ###########################################################################
-  ##
-  ##  Docker Compose File: Headscale
-  ##  Function: OpenSource Tailscale Coordination Server
-  ##
-  ##  Documentation: https://headscale.net/stable/
-  ##
-  ###########################################################################
-  ###########################################################################
-  #  headscale:
-  #    image: headscale/headscale:latest
-  #    container_name: headscale
-  #    restart: unless-stopped
-  #    networks:
-  #      - mediastack
-  #    command: serve
-  #    ports:
-  #      - ${CONNECT_PORT_HEADSCALE:?err}:8080
-  #      - ${METRICS_PORT_HEADSCALE:?err}:9090
-  #    volumes:
-  #      - ${FOLDER_FOR_DATA:?err}/headscale:/etc/headscale
-  #      - ${FOLDER_FOR_DATA:?err}/headscale/data:/var/lib/headscale
-  #    environment:
-  #      - TZ=${TIMEZONE:?err}
-  #    labels:
-  #      - traefik.enable=true
-  #    # ROUTERS
-  #      - traefik.http.routers.headscale.service=headscale
-  #      - traefik.http.routers.headscale.rule=Host(`headscale.${CLOUDFLARE_DNS_ZONE:?err}`)
-  #      - traefik.http.routers.headscale.entrypoints=secureweb
-  #      - traefik.http.routers.headscale.middlewares=security-headers@file,traefik-bouncer@file
-  #      # Do not add authentik-forwardauth@file to middlewares, otherwise Tailscale clients can't authenticate and connect
-  #    # SERVICES
-  #      - traefik.http.services.headscale.loadbalancer.server.scheme=http
-  #      - traefik.http.services.headscale.loadbalancer.server.port=8080
-  #    # MIDDLEWARES
+#  ###########################################################################
+#  ###########################################################################
+#  ##
+#  ##  Docker Compose File: Headscale
+#  ##  Function: OpenSource Tailscale Coordination Server
+#  ##
+#  ##  Documentation: https://headscale.net/stable/
+#  ##
+#  ###########################################################################
+#  ###########################################################################
+#  #  headscale:
+#  #    image: headscale/headscale:latest
+#  #    container_name: headscale
+#  #    restart: unless-stopped
+#  #    networks:
+#  #      - mediastack
+#  #    command: serve
+#  #    ports:
+#  #      - ${CONNECT_PORT_HEADSCALE:?err}:8080
+#  #      - ${METRICS_PORT_HEADSCALE:?err}:9090
+#  #    volumes:
+#  #      - ${FOLDER_FOR_DATA:?err}/headscale:/etc/headscale
+#  #      - ${FOLDER_FOR_DATA:?err}/headscale/data:/var/lib/headscale
+#  #    environment:
+#  #      - TZ=${TIMEZONE:?err}
+#  #    labels:
+#  #      - traefik.enable=true
+#  #    # ROUTERS
+#  #      - traefik.http.routers.headscale.service=headscale
+#  #      - traefik.http.routers.headscale.rule=Host(`headscale.${CLOUDFLARE_DNS_ZONE:?err}`)
+#  #      - traefik.http.routers.headscale.entrypoints=secureweb
+#  #      - traefik.http.routers.headscale.middlewares=security-headers@file,traefik-bouncer@file
+#  #      # Do not add authentik-forwardauth@file to middlewares, otherwise Tailscale clients can't authenticate and connect
+#  #    # SERVICES
+#  #      - traefik.http.services.headscale.loadbalancer.server.scheme=http
+#  #      - traefik.http.services.headscale.loadbalancer.server.port=8080
+#  #    # MIDDLEWARES
 
-  ###########################################################################
-  ###########################################################################
-  ##
-  ##  Docker Compose File: Tailscale
-  ##  Function: Tailscale Client - Operating as Tailnet Exit-Node
-  ##
-  ##  Documentation: https://headscale.net/stable/
-  ##
-  ###########################################################################
-  ###########################################################################
-  #  tailscale:
-  #    image: tailscale/tailscale:latest
-  #    hostname: tailscale
-  #    container_name: tailscale
-  #    restart: unless-stopped
-  #    networks:
-  #      - mediastack
-  #    cap_add:
-  #      - net_admin
-  #    devices:
-  #      - /dev/net/tun:/dev/net/tun
-  #    volumes:
-  #      - ${FOLDER_FOR_DATA:?err}/tailscale:/var/lib/tailscale
-  #    environment:
-  #      - TS_USERSPACE=false
-  #      - TS_STATE_DIR=/var/lib/tailscale
-  #      - TS_AUTHKEY=${TAILSCALE_AUTHKEY:?err}
-  #      - TS_EXTRA_ARGS=--hostname=exit-node --advertise-exit-node --advertise-routes=${LOCAL_SUBNET:?err},${DOCKER_SUBNET:?err} --login-server=https://headscale.${CLOUDFLARE_DNS_ZONE:?err}
+#  ###########################################################################
+#  ###########################################################################
+#  ##
+#  ##  Docker Compose File: Tailscale
+#  ##  Function: Tailscale Client - Operating as Tailnet Exit-Node
+#  ##
+#  ##  Documentation: https://headscale.net/stable/
+#  ##
+#  ###########################################################################
+#  ###########################################################################
+#  #  tailscale:
+#  #    image: tailscale/tailscale:latest
+#  #    hostname: tailscale
+#  #    container_name: tailscale
+#  #    restart: unless-stopped
+#  #    networks:
+#  #      - mediastack
+#  #    cap_add:
+#  #      - net_admin
+#  #    devices:
+#  #      - /dev/net/tun:/dev/net/tun
+#  #    volumes:
+#  #      - ${FOLDER_FOR_DATA:?err}/tailscale:/var/lib/tailscale
+#  #    environment:
+#  #      - TS_USERSPACE=false
+#  #      - TS_STATE_DIR=/var/lib/tailscale
+#  #      - TS_AUTHKEY=${TAILSCALE_AUTHKEY:?err}
+#  #      - TS_EXTRA_ARGS=--hostname=exit-node --advertise-exit-node --advertise-routes=${LOCAL_SUBNET:?err},${DOCKER_SUBNET:?err} --login-server=https://headscale.${CLOUDFLARE_DNS_ZONE:?err}
 
-  ###########################################################################
-  ###########################################################################
-  ##
-  ##  Docker Compose File: Headplane
-  ##  Function: WebUI Management for Headscale Coordination Server
-  ##
-  ##  Documentation: https://github.com/tale/headplane
-  ##
-  ###########################################################################
-  ###########################################################################
-  #  headplane:
-  #    image: ghcr.io/tale/headplane:latest
-  #    container_name: headplane
-  #    restart: unless-stopped
-  #    networks:
-  #      - mediastack
-  #    ports:
-  #      - ${WEBUI_PORT_HEADPLANE:?err}:3000
-  #    volumes:
-  #      - /var/run/docker.sock:/var/run/docker.sock:ro
-  #      - ${FOLDER_FOR_DATA:?err}/headscale:/etc/headscale
-  #      - ${FOLDER_FOR_DATA:?err}/headplane:/etc/headplane
-  #      - ${FOLDER_FOR_DATA:?err}/headplane/data:/var/lib/headplane
-  #    environment:
-  #      - TZ=${TIMEZONE:?err}
-  #    labels:
-  #      - traefik.enable=true
-  #    # ROUTERS
-  #      - traefik.http.routers.headplane.service=headplane
-  #      - traefik.http.routers.headplane.rule=Host(`headplane.${CLOUDFLARE_DNS_ZONE:?err}`) && PathPrefix(`/admin/`)
-  #      - traefik.http.routers.headplane.entrypoints=secureweb
-  #      - traefik.http.routers.headplane.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
-  #    # SERVICES
-  #      - traefik.http.services.headplane.loadbalancer.server.scheme=http
-  #      - traefik.http.services.headplane.loadbalancer.server.port=3000
-  #    # MIDDLEWARES
+#  ###########################################################################
+#  ###########################################################################
+#  ##
+#  ##  Docker Compose File: Headplane
+#  ##  Function: WebUI Management for Headscale Coordination Server
+#  ##
+#  ##  Documentation: https://github.com/tale/headplane
+#  ##
+#  ###########################################################################
+#  ###########################################################################
+#  #  headplane:
+#  #    image: ghcr.io/tale/headplane:latest
+#  #    container_name: headplane
+#  #    restart: unless-stopped
+#  #    networks:
+#  #      - mediastack
+#  #    ports:
+#  #      - ${WEBUI_PORT_HEADPLANE:?err}:3000
+#  #    volumes:
+#  #      - /var/run/docker.sock:/var/run/docker.sock:ro
+#  #      - ${FOLDER_FOR_DATA:?err}/headscale:/etc/headscale
+#  #      - ${FOLDER_FOR_DATA:?err}/headplane:/etc/headplane
+#  #      - ${FOLDER_FOR_DATA:?err}/headplane/data:/var/lib/headplane
+#  #    environment:
+#  #      - TZ=${TIMEZONE:?err}
+#  #    labels:
+#  #      - traefik.enable=true
+#  #    # ROUTERS
+#  #      - traefik.http.routers.headplane.service=headplane
+#  #      - traefik.http.routers.headplane.rule=Host(`headplane.${CLOUDFLARE_DNS_ZONE:?err}`) && PathPrefix(`/admin/`)
+#  #      - traefik.http.routers.headplane.entrypoints=secureweb
+#  #      - traefik.http.routers.headplane.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
+#  #    # SERVICES
+#  #      - traefik.http.services.headplane.loadbalancer.server.scheme=http
+#  #      - traefik.http.services.headplane.loadbalancer.server.port=3000
+#  #    # MIDDLEWARES
 
-  ###########################################################################
-  ###########################################################################
-  ##
-  ##  Docker Compose File: Gluetun (qmcgaw)
-  ##  Function: VPN Client
-  ##
-  ##  Documentation: https://github.com/qdm12/gluetun-wiki
-  ##
-  ###########################################################################
-  ###########################################################################
+#  ###########################################################################
+#  ###########################################################################
+#  ##
+#  ##  Docker Compose File: Gluetun (qmcgaw)
+#  ##  Function: VPN Client
+#  ##
+#  ##  Documentation: https://github.com/qdm12/gluetun-wiki
+#  ##
+#  ###########################################################################
+#  ###########################################################################
   gluetun:
     image: qmcgaw/gluetun
     platform: ${PLATFORM}
@@ -802,191 +802,191 @@ services:
   ##
   ###########################################################################
   ###########################################################################
-  flaresolverr:
-    image: ghcr.io/flaresolverr/flaresolverr:latest
-    platform: ${PLATFORM}
-    container_name: flaresolverr
-    restart: unless-stopped
-    environment:
-      - LOG_LEVEL=info
-      - LOG_HTML=false
-      - CAPTCHA_SOLVER=none
-      - TZ=${TIMEZONE:?err}
-    networks:
-      - mediastack
-    labels:
-      - traefik.enable=true
-      # ROUTERS
-      - traefik.http.routers.flaresolverr.service=flaresolverr
-      - traefik.http.routers.flaresolverr.rule=Host(`flaresolverr.${CLOUDFLARE_DNS_ZONE:?err}`)
-      - traefik.http.routers.flaresolverr.entrypoints=secureweb
-      - traefik.http.routers.flaresolverr.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
-      # SERVICES
-      - traefik.http.services.flaresolverr.loadbalancer.server.scheme=http
-      - traefik.http.services.flaresolverr.loadbalancer.server.port=8191
-    # MIDDLEWARES
+#  flaresolverr:
+#    image: ghcr.io/flaresolverr/flaresolverr:latest
+#    platform: ${PLATFORM}
+#    container_name: flaresolverr
+#    restart: unless-stopped
+#    environment:
+#      - LOG_LEVEL=info
+#      - LOG_HTML=false
+#      - CAPTCHA_SOLVER=none
+#      - TZ=${TIMEZONE:?err}
+#    networks:
+#      - mediastack
+#    labels:
+#      - traefik.enable=true
+#      # ROUTERS
+#      - traefik.http.routers.flaresolverr.service=flaresolverr
+#      - traefik.http.routers.flaresolverr.rule=Host(`flaresolverr.${CLOUDFLARE_DNS_ZONE:?err}`)
+#      - traefik.http.routers.flaresolverr.entrypoints=secureweb
+#      - traefik.http.routers.flaresolverr.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
+#      # SERVICES
+#      - traefik.http.services.flaresolverr.loadbalancer.server.scheme=http
+#      - traefik.http.services.flaresolverr.loadbalancer.server.port=8191
+#    # MIDDLEWARES
 
-  ###########################################################################
-  ###########################################################################
-  ##
-  ##  Docker Compose File: Heimdall (LinuxServer.io)
-  ##  Function: Organise links to web sites and web applications
-  ##
-  ##  Documentation: https://docs.linuxserver.io/images/docker-heimdall
-  ##
-  ###########################################################################
-  ###########################################################################
-  #  heimdall:
-  #    image: lscr.io/linuxserver/heimdall:latest
-  #    container_name: heimdall
-  #    restart: unless-stopped
-  #    volumes:
-  #      - ${FOLDER_FOR_DATA:?err}/heimdall:/config
-  #    environment:
-  #      - PUID=${PUID:?err}
-  #      - PGID=${PGID:?err}
-  #      - UMASK=${UMASK:?err}
-  #      - TZ=${TIMEZONE:?err}
-  #    ports:
-  #      - ${WEBUI_PORT_HEIMDALL:?err}:80
-  ## NOTE: Heimdall MUST NOT connect to the Gluetun VPN container
-  #    networks:
-  #      - mediastack
-  #    labels:
-  #      - traefik.enable=true
-  #    # ROUTERS
-  #      - traefik.http.routers.heimdall.service=heimdall
-  #      - traefik.http.routers.heimdall.rule=Host(`heimdall.${CLOUDFLARE_DNS_ZONE:?err}`)
-  #      - traefik.http.routers.heimdall.entrypoints=secureweb
-  #      - traefik.http.routers.heimdall.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
-  #    # SERVICES
-  #      - traefik.http.services.heimdall.loadbalancer.server.scheme=http
-  #      - traefik.http.services.heimdall.loadbalancer.server.port=80
-  #    # MIDDLEWARES
+#  ###########################################################################
+#  ###########################################################################
+#  ##
+#  ##  Docker Compose File: Heimdall (LinuxServer.io)
+#  ##  Function: Organise links to web sites and web applications
+#  ##
+#  ##  Documentation: https://docs.linuxserver.io/images/docker-heimdall
+#  ##
+#  ###########################################################################
+#  ###########################################################################
+#  #  heimdall:
+#  #    image: lscr.io/linuxserver/heimdall:latest
+#  #    container_name: heimdall
+#  #    restart: unless-stopped
+#  #    volumes:
+#  #      - ${FOLDER_FOR_DATA:?err}/heimdall:/config
+#  #    environment:
+#  #      - PUID=${PUID:?err}
+#  #      - PGID=${PGID:?err}
+#  #      - UMASK=${UMASK:?err}
+#  #      - TZ=${TIMEZONE:?err}
+#  #    ports:
+#  #      - ${WEBUI_PORT_HEIMDALL:?err}:80
+#  ## NOTE: Heimdall MUST NOT connect to the Gluetun VPN container
+#  #    networks:
+#  #      - mediastack
+#  #    labels:
+#  #      - traefik.enable=true
+#  #    # ROUTERS
+#  #      - traefik.http.routers.heimdall.service=heimdall
+#  #      - traefik.http.routers.heimdall.rule=Host(`heimdall.${CLOUDFLARE_DNS_ZONE:?err}`)
+#  #      - traefik.http.routers.heimdall.entrypoints=secureweb
+#  #      - traefik.http.routers.heimdall.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
+#  #    # SERVICES
+#  #      - traefik.http.services.heimdall.loadbalancer.server.scheme=http
+#  #      - traefik.http.services.heimdall.loadbalancer.server.port=80
+#  #    # MIDDLEWARES
 
-  ###########################################################################
-  ###########################################################################
-  ##
-  ##  Docker Compose File: Homarr (https://ghcr.io/)
-  ##  Function: Application Dashboard
-  ##
-  ##  Documentation: https://homarr.dev/docs/getting-started/after-the-installation
-  ##
-  ###########################################################################
-  ###########################################################################
-  #  homarr:
-  #    image: ghcr.io/ajnart/homarr:latest
-  #    container_name: homarr
-  #    restart: unless-stopped
-  #    volumes:
-  #      - /var/run/docker.sock:/var/run/docker.sock
-  #      - ${FOLDER_FOR_DATA:?err}/homarr/configs:/app/data/configs
-  #      - ${FOLDER_FOR_DATA:?err}/homarr/icons:/app/public/icons
-  #      - ${FOLDER_FOR_DATA:?err}/homarr/data:/data
-  #    environment:
-  #      - PUID=${PUID:?err}
-  #      - PGID=${PGID:?err}
-  #      - UMASK=${UMASK:?err}
-  #      - TZ=${TIMEZONE:?err}
-  #    ports:
-  #      - ${WEBUI_PORT_HOMARR:?err}:7575
-  ## NOTE: Heimdall MUST NOT connect to the Gluetun VPN container
-  #    networks:
-  #      - mediastack
-  #    labels:
-  #      - traefik.enable=true
-  #    # ROUTERS
-  #      - traefik.http.routers.homarr.service=homarr
-  #      - traefik.http.routers.homarr.rule=Host(`homarr.${CLOUDFLARE_DNS_ZONE:?err}`)
-  #      - traefik.http.routers.homarr.entrypoints=secureweb
-  #      - traefik.http.routers.homarr.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
-  #    # SERVICES
-  #      - traefik.http.services.homarr.loadbalancer.server.scheme=http
-  #      - traefik.http.services.homarr.loadbalancer.server.port=7575
-  #    # MIDDLEWARES
+#  ###########################################################################
+#  ###########################################################################
+#  ##
+#  ##  Docker Compose File: Homarr (https://ghcr.io/)
+#  ##  Function: Application Dashboard
+#  ##
+#  ##  Documentation: https://homarr.dev/docs/getting-started/after-the-installation
+#  ##
+#  ###########################################################################
+#  ###########################################################################
+#  #  homarr:
+#  #    image: ghcr.io/ajnart/homarr:latest
+#  #    container_name: homarr
+#  #    restart: unless-stopped
+#  #    volumes:
+#  #      - /var/run/docker.sock:/var/run/docker.sock
+#  #      - ${FOLDER_FOR_DATA:?err}/homarr/configs:/app/data/configs
+#  #      - ${FOLDER_FOR_DATA:?err}/homarr/icons:/app/public/icons
+#  #      - ${FOLDER_FOR_DATA:?err}/homarr/data:/data
+#  #    environment:
+#  #      - PUID=${PUID:?err}
+#  #      - PGID=${PGID:?err}
+#  #      - UMASK=${UMASK:?err}
+#  #      - TZ=${TIMEZONE:?err}
+#  #    ports:
+#  #      - ${WEBUI_PORT_HOMARR:?err}:7575
+#  ## NOTE: Heimdall MUST NOT connect to the Gluetun VPN container
+#  #    networks:
+#  #      - mediastack
+#  #    labels:
+#  #      - traefik.enable=true
+#  #    # ROUTERS
+#  #      - traefik.http.routers.homarr.service=homarr
+#  #      - traefik.http.routers.homarr.rule=Host(`homarr.${CLOUDFLARE_DNS_ZONE:?err}`)
+#  #      - traefik.http.routers.homarr.entrypoints=secureweb
+#  #      - traefik.http.routers.homarr.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
+#  #    # SERVICES
+#  #      - traefik.http.services.homarr.loadbalancer.server.scheme=http
+#  #      - traefik.http.services.homarr.loadbalancer.server.port=7575
+#  #    # MIDDLEWARES
 
-  ###########################################################################
-  ###########################################################################
-  ##
-  ##  Docker Compose File: Homepage (https://ghcr.io/)
-  ##  Function: Application Dashboard
-  ##
-  ##  Documentation: https://gethomepage.dev/latest/configs/
-  ##
-  ###########################################################################
-  ###########################################################################
-  #  homepage:
-  #    image: ghcr.io/gethomepage/homepage:latest
-  #    container_name: homepage
-  #    restart: unless-stopped
-  #    ports:
-  #      - ${WEBUI_PORT_HOMEPAGE:?err}:3000
-  #    volumes:
-  #      - /var/run/docker.sock:/var/run/docker.sock
-  #      - ${FOLDER_FOR_DATA:?err}/homepage:/app/config
-  #    environment:
-  #      - UMASK=${UMASK:?err}
-  #      - TZ=${TIMEZONE:?err}
-  #      - HOMEPAGE_ALLOWED_HOSTS=homepage,homepage.${CLOUDFLARE_DNS_ZONE:?err},${CLOUDFLARE_DNS_ZONE:?err},localhost,${LOCAL_DOCKER_IP:?err}
-  ## NOTE: Homepage MUST NOT connect to the Gluetun VPN container
-  #    networks:
-  #      - mediastack
-  #    labels:
-  #      - traefik.enable=true
-  #    # ROUTERS
-  #      - traefik.http.routers.homepage.service=homepage
-  #      - traefik.http.routers.homepage.rule=Host(`homepage.${CLOUDFLARE_DNS_ZONE:?err}`)
-  #      - traefik.http.routers.homepage.entrypoints=secureweb
-  #      - traefik.http.routers.homepage.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
-  #    # SERVICES
-  #      - traefik.http.services.homepage.loadbalancer.server.scheme=http
-  #      - traefik.http.services.homepage.loadbalancer.server.port=3000
-  #    # MIDDLEWARES
+#  ###########################################################################
+#  ###########################################################################
+#  ##
+#  ##  Docker Compose File: Homepage (https://ghcr.io/)
+#  ##  Function: Application Dashboard
+#  ##
+#  ##  Documentation: https://gethomepage.dev/latest/configs/
+#  ##
+#  ###########################################################################
+#  ###########################################################################
+#  #  homepage:
+#  #    image: ghcr.io/gethomepage/homepage:latest
+#  #    container_name: homepage
+#  #    restart: unless-stopped
+#  #    ports:
+#  #      - ${WEBUI_PORT_HOMEPAGE:?err}:3000
+#  #    volumes:
+#  #      - /var/run/docker.sock:/var/run/docker.sock
+#  #      - ${FOLDER_FOR_DATA:?err}/homepage:/app/config
+#  #    environment:
+#  #      - UMASK=${UMASK:?err}
+#  #      - TZ=${TIMEZONE:?err}
+#  #      - HOMEPAGE_ALLOWED_HOSTS=homepage,homepage.${CLOUDFLARE_DNS_ZONE:?err},${CLOUDFLARE_DNS_ZONE:?err},localhost,${LOCAL_DOCKER_IP:?err}
+#  ## NOTE: Homepage MUST NOT connect to the Gluetun VPN container
+#  #    networks:
+#  #      - mediastack
+#  #    labels:
+#  #      - traefik.enable=true
+#  #    # ROUTERS
+#  #      - traefik.http.routers.homepage.service=homepage
+#  #      - traefik.http.routers.homepage.rule=Host(`homepage.${CLOUDFLARE_DNS_ZONE:?err}`)
+#  #      - traefik.http.routers.homepage.entrypoints=secureweb
+#  #      - traefik.http.routers.homepage.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
+#  #    # SERVICES
+#  #      - traefik.http.services.homepage.loadbalancer.server.scheme=http
+#  #      - traefik.http.services.homepage.loadbalancer.server.port=3000
+#  #    # MIDDLEWARES
 
-  ###########################################################################
-  ###########################################################################
-  ##
-  ##  Docker Compose File: Huntarr
-  ##  Function: ARR Missing Content Manager
-  ##
-  ##  Documentation: https://github.com/plexguide/Huntarr.io
-  ##
-  ###########################################################################
-  ###########################################################################
-  #  huntarr:
-  #    image: huntarr/huntarr:latest
-  #    container_name: huntarr
-  #    volumes:
-  #      - ${FOLDER_FOR_DATA:?err}/huntarr:/config
-  #    environment:
-  #      - PUID=${PUID:?err}
-  #      - PGID=${PGID:?err}
-  #      - TZ=${TIMEZONE:?err}
-  #    networks:
-  #      - mediastack
-  #    labels:
-  #      - traefik.enable=true
-  #    # ROUTERS
-  #      - traefik.http.routers.huntarr.service=huntarr
-  #      - traefik.http.routers.huntarr.rule=Host(`huntarr.${CLOUDFLARE_DNS_ZONE:?err}`)
-  #      - traefik.http.routers.huntarr.entrypoints=secureweb
-  #      - traefik.http.routers.huntarr.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
-  #    # SERVICES
-  #      - traefik.http.services.huntarr.loadbalancer.server.scheme=http
-  #      - traefik.http.services.huntarr.loadbalancer.server.port=9705
-  #    # MIDDLEWARES
+#  ###########################################################################
+#  ###########################################################################
+#  ##
+#  ##  Docker Compose File: Huntarr
+#  ##  Function: ARR Missing Content Manager
+#  ##
+#  ##  Documentation: https://github.com/plexguide/Huntarr.io
+#  ##
+#  ###########################################################################
+#  ###########################################################################
+#  #  huntarr:
+#  #    image: huntarr/huntarr:latest
+#  #    container_name: huntarr
+#  #    volumes:
+#  #      - ${FOLDER_FOR_DATA:?err}/huntarr:/config
+#  #    environment:
+#  #      - PUID=${PUID:?err}
+#  #      - PGID=${PGID:?err}
+#  #      - TZ=${TIMEZONE:?err}
+#  #    networks:
+#  #      - mediastack
+#  #    labels:
+#  #      - traefik.enable=true
+#  #    # ROUTERS
+#  #      - traefik.http.routers.huntarr.service=huntarr
+#  #      - traefik.http.routers.huntarr.rule=Host(`huntarr.${CLOUDFLARE_DNS_ZONE:?err}`)
+#  #      - traefik.http.routers.huntarr.entrypoints=secureweb
+#  #      - traefik.http.routers.huntarr.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
+#  #    # SERVICES
+#  #      - traefik.http.services.huntarr.loadbalancer.server.scheme=http
+#  #      - traefik.http.services.huntarr.loadbalancer.server.port=9705
+#  #    # MIDDLEWARES
 
-  ###########################################################################
-  ###########################################################################
-  ##
-  ##  Docker Compose File: Jellyfin (LinuxServer.io)
-  ##  Function: Media Server
-  ##
-  ##  Documentation: https://jellyfin.org/docs/general/administration/installing#docker
-  ##  https://jellyfin.org/docs/general/administration/hardware-acceleration/
-  ##
-  ###########################################################################
-  ###########################################################################
+#  ###########################################################################
+#  ###########################################################################
+#  ##
+#  ##  Docker Compose File: Jellyfin (LinuxServer.io)
+#  ##  Function: Media Server
+#  ##
+#  ##  Documentation: https://jellyfin.org/docs/general/administration/installing#docker
+#  ##  https://jellyfin.org/docs/general/administration/hardware-acceleration/
+#  ##
+#  ###########################################################################
+#  ###########################################################################
   jellyfin:
     image: lscr.io/linuxserver/jellyfin:latest
     platform: ${PLATFORM}
@@ -1149,50 +1149,50 @@ services:
   ##
   ###########################################################################
   ###########################################################################
-  plex:
-    image: lscr.io/linuxserver/plex:latest
-    platform: ${PLATFORM}
-    container_name: plex
-    restart: unless-stopped
-    # Add Configurations for GPU Hardware Rendering Here:
-    #    devices:
-    #      - /dev/dri/renderD128:/dev/dri/renderD128
-    #      - /dev/dri/card0:/dev/dri/card0
-    networks:
-      - mediastack
-    volumes:
-      - ${FOLDER_FOR_MEDIA:?err}/media:/data/media
-      - ${FOLDER_FOR_DATA:?err}/plex:/config
-    environment:
-      - PUID=${PUID:?err}
-      - PGID=${PGID:?err}
-      - UMASK=${UMASK:?err}
-      - TZ=${TIMEZONE:?err}
-      - VERSION=docker
-      - PLEX_CLAIM=${PLEX_CLAIM}
-      - ADVERTISE_IP=https://plex.${CLOUDFLARE_DNS_ZONE:?err}:443/
-    labels:
-      - traefik.enable=true
-      # ROUTERS
-      - traefik.http.routers.plex.service=plex
-      - traefik.http.routers.plex.rule=Host(`plex.${CLOUDFLARE_DNS_ZONE:?err}`) && PathPrefix(`/web/`)
-      - traefik.http.routers.plex.entrypoints=secureweb
-      - traefik.http.routers.plex.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
-      # SERVICES
-      - traefik.http.services.plex.loadbalancer.server.scheme=http
-      - traefik.http.services.plex.loadbalancer.server.port=32400
-    # MIDDLEWARES
+#  plex:
+#    image: lscr.io/linuxserver/plex:latest
+#    platform: ${PLATFORM}
+#    container_name: plex
+#    restart: unless-stopped
+#    # Add Configurations for GPU Hardware Rendering Here:
+#    #    devices:
+#    #      - /dev/dri/renderD128:/dev/dri/renderD128
+#    #      - /dev/dri/card0:/dev/dri/card0
+#    networks:
+#      - mediastack
+#    volumes:
+#      - ${FOLDER_FOR_MEDIA:?err}/media:/data/media
+#      - ${FOLDER_FOR_DATA:?err}/plex:/config
+#    environment:
+#      - PUID=${PUID:?err}
+#      - PGID=${PGID:?err}
+#      - UMASK=${UMASK:?err}
+#      - TZ=${TIMEZONE:?err}
+#      - VERSION=docker
+#      - PLEX_CLAIM=${PLEX_CLAIM}
+#      - ADVERTISE_IP=https://plex.${CLOUDFLARE_DNS_ZONE:?err}:443/
+#    labels:
+#      - traefik.enable=true
+#      # ROUTERS
+#      - traefik.http.routers.plex.service=plex
+#      - traefik.http.routers.plex.rule=Host(`plex.${CLOUDFLARE_DNS_ZONE:?err}`) && PathPrefix(`/web/`)
+#      - traefik.http.routers.plex.entrypoints=secureweb
+#      - traefik.http.routers.plex.middlewares=authentik-forwardauth@file,security-headers@file,traefik-bouncer@file
+#      # SERVICES
+#      - traefik.http.services.plex.loadbalancer.server.scheme=http
+#      - traefik.http.services.plex.loadbalancer.server.port=32400
+#    # MIDDLEWARES
 
-  ###########################################################################
-  ###########################################################################
-  ##
-  ##  Docker Compose File: Portainer (Portainer.io)
-  ##  Function: Alternate GUI Manager for Docker
-  ##
-  ##  Documentation: https://docs.portainer.io/start/install/server/docker
-  ##
-  ###########################################################################
-  ###########################################################################
+#  ###########################################################################
+#  ###########################################################################
+#  ##
+#  ##  Docker Compose File: Portainer (Portainer.io)
+#  ##  Function: Alternate GUI Manager for Docker
+#  ##
+#  ##  Documentation: https://docs.portainer.io/start/install/server/docker
+#  ##
+#  ###########################################################################
+#  ###########################################################################
   portainer:
     image: portainer/portainer-ce
     platform: ${PLATFORM}
