@@ -1658,22 +1658,22 @@ services:
 #  ##  Documentation: https://github.com/alam00000/bentopdf
 #  #############################################################################
 #  #############################################################################
-  filebrowser:
-    image: filebrowser/filebrowser
-    container_name: filebrowser
-    restart: unless-stopped
-    user: 1000:1000  # Runs as Barry so it can read your files
-    networks:
-      - mediastack
-    volumes:
-      # CHANGE THIS to the actual folder where your ZIP file is sitting
-      - /home/barry/fileShare:/srv 
-      # This points to the database file you just 'touched'
-      - /data/config/filebrowser/filebrowser.db:/database.db
-    labels:
-      - traefik.enable=true
-      - traefik.http.routers.filebrowser.rule=Host(`share.${CLOUDFLARE_DNS_ZONE:?err}`)
-      - traefik.http.routers.filebrowser.entrypoints=secureweb
-      - traefik.http.routers.filebrowser.tls=true
-      # Tell Traefik which internal port FileBrowser uses
-      - traefik.http.services.filebrowser.loadbalancer.server.port=80
+#  filebrowser:
+#    image: filebrowser/filebrowser
+#    container_name: filebrowser
+#    restart: unless-stopped
+#    user: 1000:1000  # Runs as Barry so it can read your files
+#    networks:
+#      - mediastack
+#    volumes:
+#      # CHANGE THIS to the actual folder where your ZIP file is sitting
+#      - /home/barry/fileShare:/srv 
+#      # This points to the database file you just 'touched'
+#      - /data/config/filebrowser/filebrowser.db:/database.db
+#    labels:
+#      - traefik.enable=true
+#      - traefik.http.routers.filebrowser.rule=Host(`share.${CLOUDFLARE_DNS_ZONE:?err}`)
+#      - traefik.http.routers.filebrowser.entrypoints=secureweb
+#      - traefik.http.routers.filebrowser.tls=true
+#      # Tell Traefik which internal port FileBrowser uses
+#      - traefik.http.services.filebrowser.loadbalancer.server.port=80
