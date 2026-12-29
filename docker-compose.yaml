@@ -577,7 +577,7 @@ services:
 
       # Comment out lines below if they are not going to use Gluetun VPN for Internet connection:
 
-      - ${WEBUI_PORT_SABNZBD:?err}:8080 # WebUI Portal: SABnzbd
+      # - ${WEBUI_PORT_SABNZBD:?err}:8080 # WebUI Portal: SABnzbd (disabled 2026-12-28)
       - ${WEBUI_PORT_QBITTORRENT:?err}:${WEBUI_PORT_QBITTORRENT:?err} # WebUI Portal: qBittorrent
       - ${QBIT_PORT:?err}:6881 # Transmission Torrent Port
       - ${WEBUI_PORT_PROWLARR:?err}:9696 # Prowlarr WebUI
